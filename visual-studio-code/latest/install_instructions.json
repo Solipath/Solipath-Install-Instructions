@@ -16,12 +16,12 @@
 			"platform_filters": [{"os": "windows", "arch": "x86_64"}]
     	},
 		{
-			"url": "https://code.visualstudio.com/sha/download?build=stable&os=darwin",
+			"url": "https://update.code.visualstudio.com/latest/darwin/stable",
 			"destination_directory": "latest",
 			"platform_filters": [{"os": "macos", "arch": "x86_64"}]
 		},		
 		{
-			"url": "https://code.visualstudio.com/sha/download?build=stable&os=darwin-arm64",
+			"url": "https://update.code.visualstudio.com/latest/darwin-arm64/stable",
 			"destination_directory": "latest",
 			"platform_filters": [{"os": "macos", "arch": "aarch64"}]
 		}

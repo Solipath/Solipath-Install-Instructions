@@ -1,1 +1,1 @@
-{"templates":[{"name":"template2","variables":{"version":"21.0.7+6","versionGrouping":"temurin21","innerFilePath":"jdk-21.0.7+6","urlVersion":"21.0.7_6","openJdk":"openjdk21","openJdkCaps":"OpenJDK21U"}}]}
+{"templates":[{"name":"template2","variables":{"version":"21.0.13.1+2","versionGrouping":"temurin21","innerFilePath":"jdk-21.0.13.1+2","urlVersion":"21.0.13.1_2","openJdk":"openjdk21","openJdkCaps":"OpenJDK21U"}}]}

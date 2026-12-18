@@ -1,19 +1,24 @@
 {
 	"downloads": [
 		{
-			"url": "https://dl.google.com/android/repository/commandlinetools-linux-${version}_latest.zip",
+			"url": "https://dl.google.com/android/repository/commandlinetools-linux_latest.zip",
 			"destination_directory": "android",
 			"platform_filters": [{"os": "linux"}]
 		},
 		{
-			"url": "https://dl.google.com/android/repository/commandlinetools-win-${version}_latest.zip",
+			"url": "https://dl.google.com/android/repository/commandlinetools-win_latest.zip",
 			"destination_directory": "android",
 			"platform_filters": [{"os": "windows"}]
 		},
 		{
-			"url": "https://dl.google.com/android/repository/commandlinetools-mac-${version}_latest.zip",
+			"url": "https://dl.google.com/android/repository/commandlinetools-mac_x86_64_latest.zip",
 			"destination_directory": "android",
-			"platform_filters": [{"os": "macos"}]
+			"platform_filters": [{"os": "macos", "arch": "x86_64"}]
+		},
+		{
+			"url": "https://dl.google.com/android/repository/commandlinetools-mac_arm64_latest.zip",
+			"destination_directory": "android",
+			"platform_filters": [{"os": "macos", "arch": "aarch64"}]
 		}
 	],
 	"environment_variables": [

@@ -1,78 +1,113 @@
-# Solipath 
-Solipath is a WIP tool for managing programming languages and tooling required to develop software at a project level.
+# Solipath Install Instructions
 
-Think NPM or Gradle, but for downloading a specific NPM or Gradle version, and setting the proper environment variables temporarily in order to run commands for those tools.
+This repository contains the JSON files that tell solipath how to install programming languages and tools.
 
-## Solipath Install Instructions
-This github contains all of the install json files that tell solipath how to install various programming languages and tooling. 
-The folders at the root of this repository represent the tool itself, folders underneath that level represent the versions that have been created so far.
+## Repository layout
+
+- `<tool>/<version>/install_instructions.json` — instructions for a specific tool version.
+- `<tool>/templates/<name>.json` — shared download, environment, and install-command configuration.
+
+For example, `java/11/install_instructions.json` describes Java 11, while `java/templates/template2.json` contains configuration shared by Java versions.
 
 ## Components
-- Solipath https://github.com/Solipath/Solipath
-- Solipath Install Instructions <--- you are here
-- Solipath Shell Scripts (Being worked on)
 
+- [Solipath](https://github.com/Solipath/Solipath) — the core Rust tool.
+- Solipath Install Instructions — this repository.
+- [Solipath Shell Scripts](https://github.com/Solipath/Solipath-Scripts) — bootstrap scripts used to install solipath.
 
 ## Usage
-When using a project setup with solipath, all you need to do is prefix the command you want to run with the solipath script.
+
+Prefix the command you want to run with the solipath script.
+
 ### Bash
+
 ```bash
 ./solipath gradle build
 ```
+
 ### Command Prompt
-```
+
+```bat
 solipath gradle build
 ```
-As of right now, solipath simply appends to the path, if the computer already has a dependency in the path, I'm not certain which one would take precedence.
 
-## How it works
-### `solipath.sh` and `solipath.bat` files 
-These are short scripts that will download a larger shell/batch script that will download a version of the solipath executable for your platform (early on will likely only support x86_64 Windows, Linux, and macOS mostly because I don't really have access to Arm variants of any of those). Will post a link here once the shell script is completed.
+Solipath prepends each configured path to `PATH` for the wrapped command, so solipath-provided tools take precedence over existing `PATH` entries. The environment changes do not persist in your shell after solipath exits.
 
 ### `solipath.json` file
-The `solipath.json` file contains the dependencies that you want to download and set on your path. Early on there will only be a couple dependencies and versions you will be able to use with this, but this list will grow over time.
+
+The `solipath.json` file in your project lists the dependencies to download and make available to the wrapped command:
 
 ```json
 [
-	{"name": "java", "version": "11.0.10+9"},
-	{"name": "gradle", "version":"6.7"}
+  {"name": "java", "version": "11"},
+  {"name": "gradle", "version": "8.10"}
 ]
 ```
+
+Optional `platform_filters` can restrict a dependency to specific operating systems and architectures.
+
 ### `install_instructions.json` file
-The `install_instructions.json` files contain links to download and environment variables to set so these dependencies are on the path. These are automatically downloaded by solipath and put into the ~/solipath directory
+
+Solipath automatically retrieves and caches these files. They can contain downloads, environment variables, templates, and install commands:
+
 ```json
 {
-	"downloads": [
-		{
-			"url": "https://golang.org/dl/go1.16.linux-amd64.tar.gz",
-			"destination_directory": "1.16",
-			"platform_filters": [{"os": "linux", "arch": "x86_64"}]
-		},
-		{
-			"url": "https://golang.org/dl/go1.16.windows-amd64.zip",
-			"destination_directory": "1.16",
-			"platform_filters": [{"os": "windows", "arch": "x86_64"}]
-    	},
-		{
-			"url": "https://golang.org/dl/go1.16.darwin-amd64.tar.gz",
-			"destination_directory": "1.16",
-			"platform_filters": [{"os": "macos", "arch": "x86_64"}]
-		}
-	],
-	"environment_variables": [
-		{"name": "PATH", "relative_path": "1.16/go/bin"}
-	]
+  "downloads": [
+    {
+      "url": "https://golang.org/dl/go1.16.linux-amd64.tar.gz",
+      "destination_directory": "1.16",
+      "platform_filters": [{"os": "linux", "arch": "x86_64"}]
+    },
+    {
+      "url": "https://golang.org/dl/go1.16.windows-amd64.zip",
+      "destination_directory": "1.16",
+      "platform_filters": [{"os": "windows", "arch": "x86_64"}]
+    },
+    {
+      "url": "https://golang.org/dl/go1.16.darwin-amd64.tar.gz",
+      "destination_directory": "1.16",
+      "platform_filters": [{"os": "macos", "arch": "x86_64"}]
+    }
+  ],
+  "environment_variables": [
+    {"name": "PATH", "relative_path": "1.16/go/bin"}
+  ]
 }
 ```
-### Running solipath
-When you run solipath as described in the usage above, solipath will read the `solipath.json` file, and download `install_instructions.json` files for each dependency name and version. Once this is finished, solipath will execute any commands that are forwarded to it. After solipath is finished running, the environment variables that were set will not persist.
 
-### Downloads
-All files that are downloaded will be placed in ~/solipath
+Environment variables can use either `relative_path`, which is resolved relative to the dependency's downloads directory, or `value`, which sets a literal value. `PATH` entries are prepended to the existing path.
 
-## Future Capabilities
-### Install instruction templates
-Generally download links locations and environment variables rarely ever change much between versions. The plan is to introduce templates, where `install_instructions.json` just needs to contain a reference to a template file and some variables for find/replace. This should reduce most `install_instructions.json` to just a line or two of json.
+## Downloads
 
-### Install Commands
-Some programming languages/tooling can't be installed by decompressing a file and setting an environment variable for all operatings systems I want to support. For these there might be some commands that need to be run in order to finish an install. This will be another feature that will eventually get to `install_instructions.json`.
+Installed dependencies are extracted under `~/solipath/<tool>/downloads/`. Cached `install_instructions.json` files and templates are also stored under `~/solipath`. Downloaded archives are initially written to a temporary directory before being extracted.
+
+## Templates
+
+A version can reference a shared template instead of repeating the full configuration:
+
+```json
+{
+  "templates": [
+    {
+      "name": "template1",
+      "variables": {"version": "8.10.2"}
+    }
+  ]
+}
+```
+
+The template is loaded from `<tool>/templates/<name>.json`. `${key}` placeholders are replaced with values from `variables` before the JSON is parsed.
+
+## Install commands
+
+Some tools need additional setup after extraction. `install_commands` entries run from the dependency's downloads directory after downloads and environment setup. `when_to_run_rules` can make a command conditional; for example, `file_does_not_exist` runs the command only when the named file is absent.
+
+## Platform filters
+
+`platform_filters` can be added to dependencies, downloads, environment variables, templates, and install commands. An omitted or empty list matches every platform. If `arch` is omitted, the filter matches any architecture for the specified operating system.
+
+The supported operating system names are `linux`, `windows`, and `macos`; common architecture names include `x86_64` and `aarch64`.
+
+## Validating instructions
+
+The `download_verifier` binary checks download URLs in the current directory. Run it from a checkout of this repository to validate the instructions and templates.
